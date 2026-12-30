@@ -1,0 +1,24 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Environment secrets
+.env
+backend/.env
+
+# ML model and generated datasets
+*.joblib
+!backend/app/ml/model.joblib
+ml_training/dataset/*.csv
+
+# React / Node
+node_modules/
+react-app/node_modules/
+react-app/dist/
+
+# Editor and OS files
+.vscode/
+.DS_Store
+Thumbs.db

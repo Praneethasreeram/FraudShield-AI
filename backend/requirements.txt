@@ -1,0 +1,11 @@
+cryptography==50.0.2
+fastapi==0.169.1
+joblib==1.6.0
+numpy==2.5.4
+pandas==3.0.6
+pydantic==2.14.4
+PyMySQL==1.2.4
+python-dotenv==1.2.4
+scikit-learn==1.9.1
+SQLAlchemy==2.1.10
+uvicorn[standard]==0.58.0

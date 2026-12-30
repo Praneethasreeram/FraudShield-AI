@@ -1,0 +1,44 @@
+CREATE DATABASE IF NOT EXISTS fraudshield_db CHARACTER SET utf8mb4;
+USE fraudshield_db;
+
+CREATE TABLE IF NOT EXISTS transactions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  txn_ref VARCHAR(24) NOT NULL UNIQUE,
+  sender_name VARCHAR(100) NOT NULL,
+  recipient_name VARCHAR(100) NOT NULL,
+  recipient_id VARCHAR(100) NOT NULL,
+  amount DECIMAL(12,2) NOT NULL,
+  txn_type ENUM('UPI','BANK_TRANSFER','WALLET') NOT NULL,
+  is_new_recipient BOOLEAN NOT NULL,
+  txn_count_last_hour SMALLINT UNSIGNED NOT NULL,
+  is_unknown_device BOOLEAN NOT NULL,
+  is_collect_request BOOLEAN NOT NULL,
+  suspicious_contact BOOLEAN NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_created (created_at)
+);
+
+CREATE TABLE IF NOT EXISTS analysis_results (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  transaction_id BIGINT UNSIGNED NOT NULL UNIQUE,
+  ml_probability DECIMAL(6,5) NOT NULL,
+  rule_score TINYINT UNSIGNED NOT NULL,
+  risk_score TINYINT UNSIGNED NOT NULL,
+  risk_level ENUM('LOW','MEDIUM','HIGH') NOT NULL,
+  model_prediction BOOLEAN NOT NULL,
+  reasons JSON NOT NULL,
+  recommended_action VARCHAR(500) NOT NULL,
+  model_version VARCHAR(40) NOT NULL,
+  status ENUM('COMPLETED','FAILED') NOT NULL DEFAULT 'COMPLETED',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (transaction_id) REFERENCES transactions(id) ON DELETE CASCADE,
+  INDEX idx_level (risk_level)
+);
+
+CREATE TABLE IF NOT EXISTS fraud_alerts (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  analysis_id BIGINT UNSIGNED NOT NULL UNIQUE,
+  severity ENUM('MEDIUM','HIGH') NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (analysis_id) REFERENCES analysis_results(id) ON DELETE CASCADE
+);
